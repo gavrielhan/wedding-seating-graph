@@ -44,6 +44,47 @@ let selectedNode: GuestNode | null = null;
 let simulation: d3.Simulation<GuestNode, GuestEdge>;
 let filterYoungOnly = false;
 
+// Cluster names: keyed by the smallest node id in the cluster
+const clusterNames = new Map<number, string>();
+
+function getClusterMembers(startId: number): GuestNode[] {
+  const visited = new Set<number>();
+  const queue = [startId];
+  visited.add(startId);
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    for (const e of edges) {
+      const sId = (e.source as GuestNode).id;
+      const tId = (e.target as GuestNode).id;
+      if (sId === current && !visited.has(tId)) {
+        visited.add(tId);
+        queue.push(tId);
+      } else if (tId === current && !visited.has(sId)) {
+        visited.add(sId);
+        queue.push(sId);
+      }
+    }
+  }
+  return nodes.filter(n => visited.has(n.id));
+}
+
+function getClusterKey(members: GuestNode[]): number {
+  return Math.min(...members.map(n => n.id));
+}
+
+function getClusterName(members: GuestNode[]): string | undefined {
+  return clusterNames.get(getClusterKey(members));
+}
+
+function setClusterName(members: GuestNode[], name: string) {
+  const key = getClusterKey(members);
+  if (name.trim()) {
+    clusterNames.set(key, name.trim());
+  } else {
+    clusterNames.delete(key);
+  }
+}
+
 const svg = d3.select<SVGSVGElement, unknown>('#graph');
 const container = document.getElementById('graph-container')!;
 
@@ -74,6 +115,7 @@ document.getElementById('btn-clear-selection')!.addEventListener('click', () => 
 });
 
 document.getElementById('btn-save')!.addEventListener('click', saveEdges);
+document.getElementById('btn-export-excel')!.addEventListener('click', exportToExcel);
 document.getElementById('btn-load')!.addEventListener('click', () => {
   document.getElementById('file-input')!.click();
 });
@@ -335,12 +377,28 @@ function showNodeInfo(d: GuestNode) {
       return sId === d.id ? (e.target as GuestNode) : (e.source as GuestNode);
     });
 
+  const clusterMembers = getClusterMembers(d.id);
+  const currentClusterName = getClusterName(clusterMembers) || '';
+  const hasCluster = clusterMembers.length > 1;
+
   const el = document.getElementById('selected-node-info')!;
   el.innerHTML = `
     <div class="node-detail">
       <div class="node-name">${d.fullName}</div>
       <div class="node-meta">${d.side} &middot; ${d.group || 'No group'}${d.young ? ' &middot; Young' : ''}</div>
     </div>
+    ${hasCluster ? `
+      <div class="cluster-section">
+        <div class="cluster-header">Cluster (${clusterMembers.length} people)</div>
+        <div class="cluster-name-row">
+          <input type="text" id="cluster-name-input"
+            placeholder="Name this cluster..."
+            value="${currentClusterName.replace(/"/g, '&quot;')}" />
+          <button id="btn-set-cluster-name">Set</button>
+        </div>
+        ${currentClusterName ? `<div class="cluster-current-name">Current: <strong>${currentClusterName}</strong></div>` : ''}
+      </div>
+    ` : ''}
     ${connected.length > 0 ? `
       <div class="connected-list">
         <div class="connected-header">Connected to (${connected.length}):</div>
@@ -348,6 +406,19 @@ function showNodeInfo(d: GuestNode) {
       </div>
     ` : ''}
   `;
+
+  if (hasCluster) {
+    const nameInput = document.getElementById('cluster-name-input') as HTMLInputElement;
+    const setBtn = document.getElementById('btn-set-cluster-name')!;
+    const applyName = () => {
+      setClusterName(clusterMembers, nameInput.value);
+      showNodeInfo(d);
+    };
+    setBtn.addEventListener('click', applyName);
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') applyName();
+    });
+  }
 
   el.querySelectorAll('.connected-person').forEach(item => {
     item.addEventListener('click', () => {
@@ -540,15 +611,10 @@ document.getElementById('btn-connect')!.addEventListener('click', () => {
 });
 
 function saveEdges() {
-  const data = edges.map(e => ({
-    source: (e.source as GuestNode).id,
-    target: (e.target as GuestNode).id,
-    initial: e.initial,
-  }));
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(serializeState(), null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'seating-edges.json';
+  a.download = 'seating-state.json';
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -560,21 +626,11 @@ function loadEdges(event: Event) {
 
   const reader = new FileReader();
   reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target!.result as string) as Array<{ source: number; target: number; initial: boolean }>;
-      edges = [];
-      edgeSet.clear();
-      for (const d of data) {
-        const sourceNode = nodes.find(n => n.id === d.source);
-        const targetNode = nodes.find(n => n.id === d.target);
-        if (sourceNode && targetNode) {
-          addEdge(sourceNode, targetNode, d.initial);
-        }
-      }
+    if (deserializeState(e.target!.result as string)) {
       restartSimulation();
       render();
       updateStats();
-    } catch {
+    } else {
       alert('Invalid file format');
     }
   };
@@ -582,34 +638,75 @@ function loadEdges(event: Event) {
   input.value = '';
 }
 
-// Auto-save to localStorage
-function autoSave() {
-  const data = edges.map(e => ({
-    source: (e.source as GuestNode).id,
-    target: (e.target as GuestNode).id,
-    initial: e.initial,
-  }));
-  localStorage.setItem('wedding-seating-edges', JSON.stringify(data));
+function exportToExcel() {
+  const visited = new Set<number>();
+  const assignments: Array<{ name: string; surname: string; cluster: string }> = [];
+
+  for (const node of nodes) {
+    if (visited.has(node.id)) continue;
+    const members = getClusterMembers(node.id);
+    const name = getClusterName(members) || '';
+    for (const m of members) {
+      visited.add(m.id);
+      assignments.push({ name: m.name, surname: m.surname, cluster: name });
+    }
+  }
+
+  const blob = new Blob([JSON.stringify(assignments, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cluster-assignments.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
-function autoLoad() {
-  const saved = localStorage.getItem('wedding-seating-edges');
-  if (!saved) return false;
+// Auto-save to localStorage
+function serializeState() {
+  return {
+    edges: edges.map(e => ({
+      source: (e.source as GuestNode).id,
+      target: (e.target as GuestNode).id,
+      initial: e.initial,
+    })),
+    clusterNames: Array.from(clusterNames.entries()),
+  };
+}
+
+function deserializeState(raw: string): boolean {
   try {
-    const data = JSON.parse(saved) as Array<{ source: number; target: number; initial: boolean }>;
+    const data = JSON.parse(raw);
+    const edgeList: Array<{ source: number; target: number; initial: boolean }> =
+      Array.isArray(data) ? data : data.edges;
     edges = [];
     edgeSet.clear();
-    for (const d of data) {
+    for (const d of edgeList) {
       const sourceNode = nodes.find(n => n.id === d.source);
       const targetNode = nodes.find(n => n.id === d.target);
       if (sourceNode && targetNode) {
         addEdge(sourceNode, targetNode, d.initial);
       }
     }
+    clusterNames.clear();
+    if (data.clusterNames) {
+      for (const [key, name] of data.clusterNames) {
+        clusterNames.set(key, name);
+      }
+    }
     return true;
   } catch {
     return false;
   }
+}
+
+function autoSave() {
+  localStorage.setItem('wedding-seating-state', JSON.stringify(serializeState()));
+}
+
+function autoLoad() {
+  const saved = localStorage.getItem('wedding-seating-state')
+    || localStorage.getItem('wedding-seating-edges');
+  if (!saved) return false;
+  return deserializeState(saved);
 }
 
 setInterval(autoSave, 5000);

@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "import": "python3 scripts/import-guests.py",
+    "export": "python3 scripts/export-to-excel.py",
     "dev": "vite",
+    "start": "python3 scripts/import-guests.py && vite",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },
