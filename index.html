@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wedding Seating Graph</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="app">
+      <header id="toolbar">
+        <h1>Wedding Seating</h1>
+        <div class="toolbar-controls">
+          <div class="legend">
+            <span class="legend-item"><span class="dot sara"></span>Sara</span>
+            <span class="legend-item"><span class="dot gavriel"></span>Gavriel</span>
+            <span class="legend-item"><span class="dot both"></span>Both</span>
+          </div>
+          <div class="actions">
+            <button id="btn-reset-zoom" title="Reset zoom">Reset Zoom</button>
+            <button id="btn-clear-selection" title="Clear selection">Clear Selection</button>
+            <button id="btn-save" title="Save edges to file">Save</button>
+            <button id="btn-load" title="Load edges from file">Load</button>
+            <input type="file" id="file-input" accept=".json" hidden />
+          </div>
+        </div>
+      </header>
+      <div id="main-container">
+        <aside id="sidebar">
+          <div id="filters">
+            <h3>Filters</h3>
+            <div class="filter-group">
+              <label class="filter-toggle">
+                <input type="checkbox" id="filter-young" />
+                <span>Show only young</span>
+              </label>
+            </div>
+          </div>
+          <div id="selection-info">
+            <h3>Selection</h3>
+            <p class="hint">Click a person to select, then click another to create/remove an edge.</p>
+            <div id="selected-node-info"></div>
+          </div>
+          <div id="tables-info">
+            <h3>Tables</h3>
+            <div class="table-summary">
+              <div>2 &times; 24 seats</div>
+              <div>4 &times; 14 seats</div>
+              <div>18 &times; 12 seats</div>
+              <div class="total">Total: 320 seats</div>
+            </div>
+          </div>
+          <div id="stats">
+            <h3>Stats</h3>
+            <div id="stats-content"></div>
+          </div>
+          <div id="search-container">
+            <h3>Search</h3>
+            <input type="text" id="search-input" placeholder="Search by name..." />
+            <div id="search-results"></div>
+          </div>
+          <div id="connect-container">
+            <h3>Connect To</h3>
+            <div class="connect-fields">
+              <div class="connect-field">
+                <label>Person A</label>
+                <input type="text" id="connect-a" placeholder="Type a name..." autocomplete="off" />
+                <div id="connect-a-results" class="connect-results"></div>
+                <div id="connect-a-selected" class="connect-selected-badge"></div>
+              </div>
+              <div class="connect-field">
+                <label>Person B</label>
+                <input type="text" id="connect-b" placeholder="Type a name..." autocomplete="off" />
+                <div id="connect-b-results" class="connect-results"></div>
+                <div id="connect-b-selected" class="connect-selected-badge"></div>
+              </div>
+              <button id="btn-connect">Connect</button>
+              <div id="connect-status"></div>
+            </div>
+          </div>
+        </aside>
+        <div id="graph-container">
+          <svg id="graph"></svg>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

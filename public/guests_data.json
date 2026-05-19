@@ -1,0 +1,2291 @@
+[
+  {
+    "name": "Amedeo",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Giuditta",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Rebecca",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Samuele",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Ester",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Alberta",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Cesare",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Giulia",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Mattia",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Bianca",
+    "surname": "Spagnoletto",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Gaia",
+    "surname": "Tiberi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Spagnoletto"
+  },
+  {
+    "name": "Mauro",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Yael",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Dan",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Rotem",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Ayelet",
+    "surname": "Cohen",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Claudia",
+    "surname": "Servi",
+    "side": "Sara",
+    "young": "0",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Naomi",
+    "surname": "Brudo",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Iotam",
+    "surname": "",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Refael",
+    "surname": "Brudo",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Eliana",
+    "surname": "Brudo",
+    "side": "Sara",
+    "young": "1",
+    "table": "Famiglia Servi"
+  },
+  {
+    "name": "Eva",
+    "surname": "Hallermeier",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Lee",
+    "surname": "Barkay",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Shana",
+    "surname": "Boujenah",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Plus",
+    "surname": "1",
+    "side": "Sara",
+    "young": "0",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Coral",
+    "surname": "Garfel",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Noam",
+    "surname": "Solomon",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Rebecca",
+    "surname": "Tashman",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Plus",
+    "surname": "1",
+    "side": "Sara",
+    "young": "1",
+    "table": "Bar-Ilan"
+  },
+  {
+    "name": "Nati",
+    "surname": "Ziv",
+    "side": "Sara",
+    "young": "0",
+    "table": "Google"
+  },
+  {
+    "name": "Sapir",
+    "surname": "Shamun",
+    "side": "Sara",
+    "young": "1",
+    "table": "Google"
+  },
+  {
+    "name": "Carmel",
+    "surname": "Hertz",
+    "side": "Sara",
+    "young": "1",
+    "table": "Google"
+  },
+  {
+    "name": "Anton",
+    "surname": "Boulakhov",
+    "side": "Sara",
+    "young": "0",
+    "table": "Google"
+  },
+  {
+    "name": "Oran",
+    "surname": "Leiba",
+    "side": "Sara",
+    "young": "0",
+    "table": "Google"
+  },
+  {
+    "name": "Eden",
+    "surname": "Levin",
+    "side": "Sara",
+    "young": "1",
+    "table": "Google"
+  },
+  {
+    "name": "Yaniv",
+    "surname": "Mazliah",
+    "side": "Sara",
+    "young": "0",
+    "table": "Google"
+  },
+  {
+    "name": "Amina",
+    "surname": "Alaskarov",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Raz",
+    "surname": "Bar Ziv",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Michal",
+    "surname": "Shaked",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Roman",
+    "surname": "Volkovsky",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Michael",
+    "surname": "Monsonego",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Hagar",
+    "surname": "Rosenblatt",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Amit",
+    "surname": "Gutwillig",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Melody",
+    "surname": "Kasher-Dvora",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Jenny",
+    "surname": "Ostrovsky",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Hadas",
+    "surname": "Neuman",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Dror",
+    "surname": "Coher",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "QuantHealth"
+  },
+  {
+    "name": "Nathan",
+    "surname": "Cohen",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Gil",
+    "surname": "Piwko",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Rena",
+    "surname": "Piwko",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Barak",
+    "surname": "Henen",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Jacob",
+    "surname": "Frisch",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Abigail",
+    "surname": "Newman",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Elias",
+    "surname": "Garzon",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Anabelle",
+    "surname": "Hassan",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Ofir",
+    "surname": "Razon",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Limor",
+    "surname": "Fischer",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Alex",
+    "surname": "Furman",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Sarah",
+    "surname": "Dahan",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Ben",
+    "surname": "Sarfati",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Yoav",
+    "surname": "Schumacher",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Shira",
+    "surname": "Waltuch",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Temima",
+    "surname": "Rachbcuch",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Roy",
+    "surname": "Mahlab",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "David",
+    "surname": "Calderon",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Inbar",
+    "surname": "",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Ari",
+    "surname": "Yolles",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Micaela",
+    "surname": "Ganz",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Technion"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Barak",
+    "side": "Gavriel",
+    "young": "0",
+    "table": "Technion"
+  },
+  {
+    "name": "Eithan",
+    "surname": "Sonnino",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Chloe",
+    "surname": "Bouaziz",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Mathias",
+    "surname": "Elbaz",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Rebecca",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Keren",
+    "surname": "Viner",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Barbara",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Mieli",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Sarah",
+    "surname": "Soued",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Gioia",
+    "surname": "Blayer",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Michael",
+    "surname": "Ben Mergui",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Alessandro",
+    "surname": "Tedeschi",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Nissim",
+    "surname": "Rubin",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "David",
+    "surname": "Soued",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Audrey",
+    "surname": "Dabbah",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Eugenio",
+    "surname": "Sabbadini",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Ariella",
+    "surname": "Harris",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Ella",
+    "surname": "Bitton",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Sara",
+    "surname": "Castelnuovo",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Ohad",
+    "surname": "Rubinstein",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Joseph",
+    "surname": "Castelnuovo",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Ruth",
+    "surname": "Bokhobza",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Sara",
+    "surname": "Nacamulli",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Davide",
+    "surname": "Boccia",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Babba"
+  },
+  {
+    "name": "Michael",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Benedetta",
+    "surname": "Sed",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Djerbi",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Simone",
+    "surname": "Della Rocca",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Nicole",
+    "surname": "Pitigliani",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Tomer",
+    "surname": "Mieli",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "David",
+    "surname": "Moscati",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Rebecca",
+    "surname": "Forti",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Roni",
+    "surname": "Misano",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Aron",
+    "surname": "Pacifici",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Eitan",
+    "surname": "Sermonata",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Diego",
+    "surname": "Ruben",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Raccah",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "David",
+    "surname": "Raccah",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "1",
+    "surname": "",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Gruppo Tomer"
+  },
+  {
+    "name": "Misha",
+    "surname": "Halfon",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Chana",
+    "surname": "Katri",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Josh",
+    "surname": "Battat",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Gabriele",
+    "surname": "Guetta",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Lorenzo",
+    "surname": "Del Monte",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Fiore",
+    "surname": "Spizzichino",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Diana",
+    "surname": "Hassan",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Plus",
+    "surname": "1",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Yoram",
+    "surname": "Boccia",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Sara",
+    "surname": "Saban",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Eliscia",
+    "surname": "Dell'Ariccia",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Giovani Italiani in Israele"
+  },
+  {
+    "name": "Ghila",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Yael",
+    "surname": "Pitigliano",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Charlotte",
+    "surname": "Levy",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Gaia",
+    "surname": "Livoli",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Rachel",
+    "surname": "Ganem",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Alessio",
+    "surname": "Livoli",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "David",
+    "surname": "Ganem",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Noemi",
+    "surname": "Efrati",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Alessandro",
+    "surname": "Del Monte",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Gila",
+    "surname": "Hermon",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Tamir",
+    "surname": "Pace",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Ori",
+    "surname": "Dror",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Yosef",
+    "surname": "Limentani",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Angelo",
+    "surname": "Terracina",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Noa",
+    "surname": "Della Rocca",
+    "side": "Both",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Moris",
+    "surname": "Habib",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Plus",
+    "surname": "1",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Yael",
+    "surname": "Hassan",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Tal",
+    "surname": "Driv",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Odelia",
+    "surname": "Kurkus",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "Tzemach David",
+    "surname": "Kurkus",
+    "side": "Sara",
+    "young": "1",
+    "table": "Gruppo Uscite"
+  },
+  {
+    "name": "David",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Noga",
+    "surname": "Cherzman",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Noa",
+    "surname": "Suleyman",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Ari",
+    "surname": "Finkelstein",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Micol",
+    "surname": "Finzi",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Jacob",
+    "surname": "Bronstein",
+    "side": "Gavriel",
+    "young": "1",
+    "table": "Bene Akiva"
+  },
+  {
+    "name": "Benjamin",
+    "surname": "Laufer",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Samuele"
+  },
+  {
+    "name": "Sara",
+    "surname": "Acherman",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Samuele"
+  },
+  {
+    "name": "Ruben",
+    "surname": "Chabenes",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Samuele"
+  },
+  {
+    "name": "Tamar",
+    "surname": "Besso",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Samuele"
+  },
+  {
+    "name": "Stav",
+    "surname": "Wolf",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Rebecca"
+  },
+  {
+    "name": "Sara",
+    "surname": "Grin",
+    "side": "Sara",
+    "young": "1",
+    "table": "Amici Rebecca"
+  },
+  {
+    "name": "Mika",
+    "surname": "",
+    "side": "Sara",
+    "young": "0",
+    "table": "Amiche Ester"
+  },
+  {
+    "name": "Ella",
+    "surname": "",
+    "side": "Sara",
+    "young": "0",
+    "table": "Amiche Ester"
+  },
+  {
+    "name": "Sophie",
+    "surname": "",
+    "side": "Sara",
+    "young": "0",
+    "table": "Amiche Ester"
+  },
+  {
+    "name": "Liz",
+    "surname": "",
+    "side": "Sara",
+    "young": "0",
+    "table": "Amiche Ester"
+  },
+  {
+    "name": "Romy",
+    "surname": "",
+    "side": "Sara",
+    "young": "0",
+    "table": "Amiche Ester"
+  },
+  {
+    "name": "Michelle",
+    "surname": "Habib",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Plus",
+    "surname": "1",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Ruth",
+    "surname": "Ascoli",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Daniel",
+    "surname": "Ascoli",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Yoel",
+    "surname": "Goldberg",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Tehila",
+    "surname": "De Vocht",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Yael",
+    "surname": "Goldberg",
+    "side": "Sara",
+    "young": "0",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Jared",
+    "surname": "Goldberg",
+    "side": "Sara",
+    "young": "0",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Shani",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Joshua",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "0",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Netanel",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Zoe",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "David",
+    "surname": "Kahn",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Gavriel",
+    "surname": "Kahn",
+    "side": "Both",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Ioel",
+    "surname": "Roccas",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Natan",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Ilan",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Micol",
+    "surname": "Ottolenghi",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Ariela",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Micol",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Bruno",
+    "surname": "Sabatello",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Liel Sarah",
+    "surname": "Izichkis",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Random"
+  },
+  {
+    "name": "Liora",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "1",
+    "table": "Giovani Famiglia"
+  },
+  {
+    "name": "Aldo",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": "Giovani Famiglia"
+  },
+  {
+    "name": "Cesare",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Viviane",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Rachel",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Stefania",
+    "surname": "Anav",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Avi",
+    "surname": "Anav",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Lucilla",
+    "surname": "Efrati",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Marco",
+    "surname": "Del Monte",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Angelo",
+    "surname": "Piazza",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Nicole",
+    "surname": "Blanga",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Rudy",
+    "surname": "Blanga",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Joelle",
+    "surname": "Blanga",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Ghily",
+    "surname": "Blanga",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Amedeo",
+    "surname": "Zarfati",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Debora",
+    "surname": "Siegel",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniela",
+    "surname": "Politi",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Sonia",
+    "surname": "Guetta",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniel",
+    "surname": "Siegel",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Amir",
+    "surname": "Siegel",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Daniel",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Sabrina",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniela",
+    "surname": "Librus",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Shmuel",
+    "surname": "Librus",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Michael",
+    "surname": "Ascoli",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Paola",
+    "surname": "Ascoli",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Angelo",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Letizia",
+    "surname": "Piattelli",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Dario",
+    "surname": "Coen",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Veronica",
+    "surname": "Rossi",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Giacomo",
+    "surname": "Kahn",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Eleonora",
+    "surname": "Di Porto",
+    "side": "Both",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Matteo",
+    "surname": "Roccas",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Silvia",
+    "surname": "Roccas",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Guido",
+    "surname": "Ottolenghi",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Bruno",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Roberta",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Roberto",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Silvia",
+    "surname": "Di Gioacchino",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Elisabetta",
+    "surname": "Calò",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Umberto",
+    "surname": "Piperno",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Malka",
+    "surname": "Piperno",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Debora",
+    "surname": "Habib",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Asher",
+    "surname": "Habib",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Filippo",
+    "surname": "Ventura",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Efrat",
+    "surname": "Ventura",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Yael",
+    "surname": "Nidam",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Elliot",
+    "surname": "Nidam",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Enrica",
+    "surname": "Ben Hamram",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Hagai",
+    "surname": "Ben Hamram",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Diana",
+    "surname": "Levi",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Naftali",
+    "surname": "Levi",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Simonetta",
+    "surname": "Della Seta",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Massimo",
+    "surname": "Torrefranca",
+    "side": "Sara",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Yaniv",
+    "surname": "Sayeh",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Joelle",
+    "surname": "Lahmi",
+    "side": "Both",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Benedetto",
+    "surname": "Sacerdoti",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Lili",
+    "surname": "Lyons",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Or",
+    "surname": "Atia",
+    "side": "Sara",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Nadia",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Elena",
+    "surname": "Zard",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Laura",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Stefano",
+    "surname": "Sonnino",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Yoram",
+    "surname": "Sonnino",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Michael",
+    "surname": "Sonnino",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Karen",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "David",
+    "surname": "Barda",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniel",
+    "surname": "Barda",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Nathan",
+    "surname": "Barda",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Robert",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Nora",
+    "surname": "Akitrava",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Elena",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Binyamin",
+    "surname": "Hannuna",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Roberta",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Ruben",
+    "surname": "Gaj",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Rebecca",
+    "surname": "Gaj",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Manuel",
+    "surname": "Gaj",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Giorgia",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniel",
+    "surname": "Menasci",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Samuel",
+    "surname": "Menasci",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Eva",
+    "surname": "Menasci",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Sara",
+    "surname": "Menasci",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Yoav",
+    "surname": "Aharoni",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Rina",
+    "surname": "Aharoni",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Aaron",
+    "surname": "Kornfeld",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Victoria",
+    "surname": "Ziehaus",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Tobias",
+    "surname": "Braendli",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Simha",
+    "surname": "Güenzburger",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Bertin",
+    "surname": "Güenzburger",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Yael",
+    "surname": "Cohen",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Itamar",
+    "surname": "Gross",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Gabriele",
+    "surname": "Serussi",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Jonathan",
+    "surname": "Mouhadab",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Emanuelle",
+    "surname": "Mouhadab",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Simona",
+    "surname": "Terracina",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Paul",
+    "surname": "Piwko",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Tamara",
+    "surname": "Zard",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Leone",
+    "surname": "Nauri",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Daniele",
+    "surname": "Nauri",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Orpaz",
+    "surname": "Nauri",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Michael",
+    "surname": "",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Gavriel",
+    "surname": "",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "David",
+    "surname": "Polacco",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Fabrizio",
+    "surname": "Polacco",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Adam",
+    "surname": "Polacco",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Dory",
+    "surname": "Zard",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Sandra",
+    "surname": "Bemporad",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Claudia",
+    "surname": "Pavoncello",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Marco",
+    "surname": "Castelnuovo",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Margerita",
+    "surname": "Dana",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Renato",
+    "surname": "Somekh",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Alberto",
+    "surname": "Spizzichino",
+    "side": "Both",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Stefano",
+    "surname": "Della Rocca",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Michela",
+    "surname": "Rossi",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Carla",
+    "surname": "Fatucci",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Fabrizio",
+    "surname": "Benigno",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Giodi",
+    "surname": "Ascoli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Ronen",
+    "surname": "Lazarov",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Anna",
+    "surname": "Kohanim",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "David",
+    "surname": "Mihakashwili",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Gavriel",
+    "surname": "Orvieto",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Ada",
+    "surname": "Orvieto",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Michele",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Antonella",
+    "surname": "Nahum",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Maurizio",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Attará",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Marina",
+    "surname": "Labi",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Paolo",
+    "surname": "Blayer",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Vivian",
+    "surname": "Nuttman",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Riccardo",
+    "surname": "Pacifici",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Maurizio",
+    "surname": "Tagliacozzo",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Fiammetta",
+    "surname": "Tagliacozzo",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Fabrizio",
+    "surname": "Di Nepi",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Giada",
+    "surname": "Di Nepi",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Cinzia",
+    "surname": "Dell'Ariccia",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Alberto",
+    "surname": "Forti",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Simona",
+    "surname": "Forti",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Roberto",
+    "surname": "Amati",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Micol",
+    "surname": "Tagliacozzo",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Reuven",
+    "surname": "Hirshnman",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Beniamino",
+    "surname": "Di Veroli",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Karin",
+    "surname": "Mayer",
+    "side": "Both",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Navot",
+    "surname": "Yehieli",
+    "side": "Both",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Marc",
+    "surname": "Ourfali",
+    "side": "Gavriel",
+    "young": "1",
+    "table": ""
+  },
+  {
+    "name": "Maurizio",
+    "surname": "Molinari",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Mercedes",
+    "surname": "Levy",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Laurent",
+    "surname": "Cohen",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  },
+  {
+    "name": "Danny",
+    "surname": "Apsel",
+    "side": "Gavriel",
+    "young": "0",
+    "table": ""
+  }
+]
