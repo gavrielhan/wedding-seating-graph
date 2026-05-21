@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 import './style.css';
 
 interface GuestRaw {
+  rowIndex?: number;
   name: string;
   surname: string;
   side: string;
@@ -11,6 +12,7 @@ interface GuestRaw {
 
 interface GuestNode extends d3.SimulationNodeDatum {
   id: number;
+  rowIndex?: number;
   name: string;
   surname: string;
   fullName: string;
@@ -43,9 +45,66 @@ let edges: GuestEdge[] = [];
 let selectedNode: GuestNode | null = null;
 let simulation: d3.Simulation<GuestNode, GuestEdge>;
 let filterYoungOnly = false;
+let filterAdultsOnly = false;
 
-// Cluster names: keyed by the smallest node id in the cluster
+// Cluster names: keyed by the smallest node id in the cluster (runtime).
+// For persistence we translate to/from the anchor's name-key.
 const clusterNames = new Map<number, string>();
+
+// Locked clusters: stored by anchor name-key (stable across reimports).
+// lockedNodeIds is derived from it after every change.
+const lockedAnchors = new Set<string>();
+let lockedNodeIds = new Set<number>();
+
+// Stable, reimport-safe id for a guest: "name|surname" lowercased.
+function nodeKey(n: { name: string; surname: string }): string {
+  return `${n.name.trim().toLowerCase()}|${n.surname.trim().toLowerCase()}`;
+}
+
+let nodesByKey = new Map<string, GuestNode>();
+
+function recomputeLockedIds() {
+  const ids = new Set<number>();
+  for (const key of lockedAnchors) {
+    const anchor = nodesByKey.get(key);
+    if (!anchor) continue;
+    for (const m of getClusterMembers(anchor.id)) ids.add(m.id);
+  }
+  lockedNodeIds = ids;
+}
+
+function isLockedNode(n: GuestNode): boolean {
+  return lockedNodeIds.has(n.id);
+}
+
+// d3.forceCenter shifts all nodes equally so the mean of every node ends up at
+// the target. That's wrong when many nodes are hidden far away — the visible
+// ones get yanked off-center. This custom force computes the mean over only
+// visible nodes and shifts only those, so hidden nodes don't affect anything.
+function visibleCenterForce(targetX: number, targetY: number, strength: number) {
+  let allNodes: GuestNode[] = [];
+  const force = function (_alpha: number) {
+    let sx = 0, sy = 0, count = 0;
+    for (const n of allNodes) {
+      if (!isVisible(n)) continue;
+      sx += n.x!;
+      sy += n.y!;
+      count++;
+    }
+    if (count === 0) return;
+    const dx = (sx / count - targetX) * strength;
+    const dy = (sy / count - targetY) * strength;
+    for (const n of allNodes) {
+      if (!isVisible(n)) continue;
+      n.x! -= dx;
+      n.y! -= dy;
+    }
+  };
+  (force as unknown as { initialize: (n: GuestNode[]) => void }).initialize = (n: GuestNode[]) => {
+    allNodes = n;
+  };
+  return force as unknown as d3.Force<GuestNode, undefined>;
+}
 
 function getClusterMembers(startId: number): GuestNode[] {
   const visited = new Set<number>();
@@ -107,11 +166,19 @@ const zoom = d3.zoom<SVGSVGElement, unknown>()
 svg.call(zoom);
 
 document.getElementById('btn-reset-zoom')!.addEventListener('click', () => {
-  svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+  const k = INITIAL_ZOOM;
+  const transform = d3.zoomIdentity
+    .translate(width * (1 - k) / 2, height * (1 - k) / 2)
+    .scale(k);
+  svg.transition().duration(400).call(zoom.transform, transform);
 });
 
 document.getElementById('btn-clear-selection')!.addEventListener('click', () => {
   clearSelection();
+});
+
+document.getElementById('btn-repack')!.addEventListener('click', () => {
+  repackVisible();
 });
 
 document.getElementById('btn-save')!.addEventListener('click', saveEdges);
@@ -121,34 +188,61 @@ document.getElementById('btn-load')!.addEventListener('click', () => {
 });
 document.getElementById('file-input')!.addEventListener('change', loadEdges);
 
-document.getElementById('filter-young')!.addEventListener('change', (e) => {
-  filterYoungOnly = (e.target as HTMLInputElement).checked;
+const filterYoungEl = document.getElementById('filter-young') as HTMLInputElement;
+const filterAdultsEl = document.getElementById('filter-adults') as HTMLInputElement;
+
+filterYoungEl.addEventListener('change', () => {
+  filterYoungOnly = filterYoungEl.checked;
+  if (filterYoungOnly && filterAdultsOnly) {
+    filterAdultsOnly = false;
+    filterAdultsEl.checked = false;
+  }
   applyFilters();
 });
 
-function applyFilters() {
-  const visibleIds = new Set(
-    nodes.filter(n => !filterYoungOnly || n.young).map(n => n.id)
-  );
+filterAdultsEl.addEventListener('change', () => {
+  filterAdultsOnly = filterAdultsEl.checked;
+  if (filterAdultsOnly && filterYoungOnly) {
+    filterYoungOnly = false;
+    filterYoungEl.checked = false;
+  }
+  applyFilters();
+});
 
+function isVisible(n: GuestNode): boolean {
+  if (lockedNodeIds.has(n.id)) return false;
+  if (filterYoungOnly && !n.young) return false;
+  if (filterAdultsOnly && n.young) return false;
+  return true;
+}
+
+let lastVisibilitySignature = '';
+
+function applyFilters() {
   nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle')
-    .attr('opacity', d => visibleIds.has(d.id) ? 1 : 0.08)
-    .style('pointer-events', d => visibleIds.has(d.id) ? 'all' : 'none');
+    .style('display', d => isVisible(d) ? null : 'none');
 
   labelGroup.selectAll<SVGGElement, GuestNode>('g.label-group')
-    .attr('opacity', d => visibleIds.has(d.id) ? 1 : 0.08);
+    .style('display', d => isVisible(d) ? null : 'none');
 
   edgeGroup.selectAll<SVGLineElement, GuestEdge>('line')
-    .attr('opacity', d => {
-      const sId = (d.source as GuestNode).id;
-      const tId = (d.target as GuestNode).id;
-      return visibleIds.has(sId) && visibleIds.has(tId) ? 1 : 0.03;
-    })
-    .style('pointer-events', d => {
-      const sId = (d.source as GuestNode).id;
-      const tId = (d.target as GuestNode).id;
-      return visibleIds.has(sId) && visibleIds.has(tId) ? 'all' : 'none';
+    .style('display', d => {
+      const s = d.source as GuestNode;
+      const t = d.target as GuestNode;
+      return isVisible(s) && isVisible(t) ? null : 'none';
     });
+
+  const signature = `${filterYoungOnly ? 'y' : '_'}${filterAdultsOnly ? 'a' : '_'}|${Array.from(lockedNodeIds).sort().join(',')}`;
+  if (signature !== lastVisibilitySignature) {
+    const isFirstRun = lastVisibilitySignature === '';
+    lastVisibilitySignature = signature;
+    reconfigureForcesForVisibility();
+    if (!isFirstRun) repackVisible();
+  }
+
+  renderLockedClustersList();
+  renderHiddenBridges();
+  updateStats();
 }
 
 function edgeKey(a: number, b: number): string {
@@ -158,6 +252,7 @@ function edgeKey(a: number, b: number): string {
 const edgeSet = new Set<string>();
 
 function addEdge(a: GuestNode, b: GuestNode, initial: boolean): boolean {
+  if (lockedNodeIds.has(a.id) || lockedNodeIds.has(b.id)) return false;
   const key = edgeKey(a.id, b.id);
   if (edgeSet.has(key)) return false;
   edgeSet.add(key);
@@ -167,6 +262,7 @@ function addEdge(a: GuestNode, b: GuestNode, initial: boolean): boolean {
 }
 
 function removeEdge(a: number, b: number): boolean {
+  if (lockedNodeIds.has(a) || lockedNodeIds.has(b)) return false;
   const key = edgeKey(a, b);
   if (!edgeSet.has(key)) return false;
   edgeSet.delete(key);
@@ -194,21 +290,31 @@ function buildInitialEdges() {
 }
 
 async function init() {
-  const resp = await fetch('/guests_data.json');
+  const resp = await fetch(`/guests_data.json?t=${Date.now()}`, { cache: 'no-store' });
   const raw: GuestRaw[] = await resp.json();
 
   nodes = raw.map((g, i) => ({
     id: i,
+    rowIndex: g.rowIndex,
     name: g.name,
     surname: g.surname,
     fullName: `${g.name} ${g.surname}`.trim(),
     side: g.side || 'Both',
     young: g.young === '1',
     group: g.table,
-    radius: g.young === '1' ? 6 : 8,
+    radius: g.young === '1' ? 8 : 11,
     x: undefined as unknown as number,
     y: undefined as unknown as number,
   }));
+
+  nodesByKey = new Map();
+  for (const n of nodes) {
+    const key = nodeKey(n);
+    if (nodesByKey.has(key)) {
+      console.warn(`Duplicate name-key detected: "${n.fullName}". Edges to this name will only resolve to one of the duplicates. Disambiguate in the sheet.`);
+    }
+    nodesByKey.set(key, n);
+  }
 
   const groupCenters = new Map<string, { x: number; y: number }>();
   const uniqueGroups = [...new Set(nodes.map(n => n.group).filter(Boolean))];
@@ -228,21 +334,125 @@ async function init() {
     n.y = center.y + (Math.random() - 0.5) * 80;
   }
 
-  buildInitialEdges();
+  // NOTE: buildInitialEdges() is no longer called here. It's invoked only as
+  // a fallback in the bootstrap below when there is no saved state at all.
+  // Otherwise it would silently re-add chain edges that the user may have
+  // intentionally removed.
 
   simulation = d3.forceSimulation<GuestNode>(nodes)
     .force('link', d3.forceLink<GuestNode, GuestEdge>(edges)
       .id(d => d.id)
-      .distance(30)
+      .distance(26)
       .strength(0.7))
-    .force('charge', d3.forceManyBody().strength(-50))
-    .force('center', d3.forceCenter(width / 2, height / 2).strength(0.05))
-    .force('collision', d3.forceCollide<GuestNode>().radius(d => d.radius + 3))
+    .force('charge', d3.forceManyBody<GuestNode>().strength(d => isVisible(d) ? -80 : 0))
+    .force('center', visibleCenterForce(width / 2, height / 2, 0.12))
+    .force('collision', d3.forceCollide<GuestNode>().radius(d => isVisible(d) ? d.radius + 3 : 0))
+    // Gentle gravity so disconnected clusters don't drift apart over time.
+    .force('gx', d3.forceX<GuestNode>(width / 2).strength(d => isVisible(d) ? 0.04 : 0))
+    .force('gy', d3.forceY<GuestNode>(height / 2).strength(d => isVisible(d) ? 0.04 : 0))
     .alphaDecay(0.02)
     .on('tick', ticked);
 
+  const linkForce = simulation.force<d3.ForceLink<GuestNode, GuestEdge>>('link');
+  if (linkForce) {
+    linkForce.strength(e => {
+      const s = e.source as GuestNode;
+      const t = e.target as GuestNode;
+      return isVisible(s) && isVisible(t) ? 0.7 : 0;
+    });
+  }
+
   render();
+  setInitialZoom();
   updateStats();
+}
+
+const INITIAL_ZOOM = 0.85;
+
+function reconfigureForcesForVisibility() {
+  if (!simulation) return;
+  simulation
+    .force('charge', d3.forceManyBody<GuestNode>().strength(d => isVisible(d) ? -80 : 0))
+    .force('collision', d3.forceCollide<GuestNode>().radius(d => isVisible(d) ? d.radius + 3 : 0))
+    .force('gx', d3.forceX<GuestNode>(width / 2).strength(d => isVisible(d) ? 0.04 : 0))
+    .force('gy', d3.forceY<GuestNode>(height / 2).strength(d => isVisible(d) ? 0.04 : 0));
+
+  const linkForce = simulation.force<d3.ForceLink<GuestNode, GuestEdge>>('link');
+  if (linkForce) {
+    linkForce.strength(e => {
+      const s = e.source as GuestNode;
+      const t = e.target as GuestNode;
+      return isVisible(s) && isVisible(t) ? 0.7 : 0;
+    });
+  }
+  simulation.alpha(0.6).restart();
+}
+
+let repackResetTimer: number | null = null;
+
+function repackVisible() {
+  if (!simulation) return;
+  const visible = nodes.filter(isVisible);
+  if (visible.length === 0) return;
+
+  let sumX = 0, sumY = 0;
+  for (const n of visible) {
+    sumX += n.x!;
+    sumY += n.y!;
+  }
+  const cx = sumX / visible.length;
+  const cy = sumY / visible.length;
+
+  let maxDist = 0;
+  for (const n of visible) {
+    const dx = n.x! - cx;
+    const dy = n.y! - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > maxDist) maxDist = dist;
+  }
+
+  const targetSpread = Math.min(width, height) * 0.18;
+  const scale = maxDist > 0 ? Math.min(targetSpread / maxDist, 1) : 1;
+  const targetX = width / 2;
+  const targetY = height / 2;
+
+  for (const n of visible) {
+    // small jitter so coincident points have somewhere to go
+    const jx = (Math.random() - 0.5) * 20;
+    const jy = (Math.random() - 0.5) * 20;
+    n.x = targetX + (n.x! - cx) * scale + jx;
+    n.y = targetY + (n.y! - cy) * scale + jy;
+    n.vx = 0;
+    n.vy = 0;
+    // Release pins (from drag) so the layout can actually rearrange.
+    n.fx = null;
+    n.fy = null;
+  }
+
+  // Just enough repulsion to prevent overlap + STRONG gravity so disconnected
+  // clusters collapse toward the center instead of floating in their own area.
+  simulation
+    .force('charge', d3.forceManyBody<GuestNode>().strength(d => isVisible(d) ? -30 : 0))
+    .force('collision', d3.forceCollide<GuestNode>().radius(d => isVisible(d) ? d.radius + 2 : 0))
+    .force('gx', d3.forceX<GuestNode>(width / 2).strength(d => isVisible(d) ? 0.25 : 0))
+    .force('gy', d3.forceY<GuestNode>(height / 2).strength(d => isVisible(d) ? 0.25 : 0));
+
+  simulation.alpha(1).restart();
+
+  // After things settle, restore the normal forces.
+  if (repackResetTimer != null) clearTimeout(repackResetTimer);
+  repackResetTimer = window.setTimeout(() => {
+    reconfigureForcesForVisibility();
+    repackResetTimer = null;
+  }, 1500);
+}
+
+function setInitialZoom() {
+  const k = INITIAL_ZOOM;
+  const transform = d3.zoomIdentity
+    .translate(width * (1 - k) / 2, height * (1 - k) / 2)
+    .scale(k);
+  svg.call(zoom.transform, transform);
 }
 
 function render() {
@@ -257,10 +467,11 @@ function render() {
     .on('click', (_event, d) => {
       const sId = (d.source as GuestNode).id;
       const tId = (d.target as GuestNode).id;
-      removeEdge(sId, tId);
-      restartSimulation();
+      if (!removeEdge(sId, tId)) return;
+      restartSimulation([sId, tId]);
       render();
-      updateStats();
+      recomputeLockedIds();
+      applyFilters();
     })
     .merge(edgeSel)
     .attr('class', d => `edge-line ${d.initial ? '' : 'manual'}`);
@@ -308,6 +519,10 @@ function render() {
     .text(d => d.surname);
 
   labelEnter.merge(labelSel);
+
+  // Ensure any newly-created elements (especially edges) get positioned
+  // immediately, even when the simulation is stopped.
+  ticked();
 }
 
 function ticked() {
@@ -341,6 +556,7 @@ function handleNodeClick(d: GuestNode) {
   } else if (selectedNode.id === d.id) {
     clearSelection();
   } else {
+    const affected: number[] = [selectedNode.id, d.id];
     const key = edgeKey(selectedNode.id, d.id);
     if (edgeSet.has(key)) {
       removeEdge(selectedNode.id, d.id);
@@ -348,9 +564,10 @@ function handleNodeClick(d: GuestNode) {
       addEdge(selectedNode, d, false);
     }
     clearSelection();
-    restartSimulation();
+    restartSimulation(affected);
     render();
-    updateStats();
+    recomputeLockedIds();
+    applyFilters();
   }
 }
 
@@ -380,12 +597,14 @@ function showNodeInfo(d: GuestNode) {
   const clusterMembers = getClusterMembers(d.id);
   const currentClusterName = getClusterName(clusterMembers) || '';
   const hasCluster = clusterMembers.length > 1;
+  const anchor = clusterMembers.reduce((a, b) => a.id < b.id ? a : b, clusterMembers[0]);
+  const isLocked = lockedAnchors.has(nodeKey(anchor));
 
   const el = document.getElementById('selected-node-info')!;
   el.innerHTML = `
     <div class="node-detail">
       <div class="node-name">${d.fullName}</div>
-      <div class="node-meta">${d.side} &middot; ${d.group || 'No group'}${d.young ? ' &middot; Young' : ''}</div>
+      <div class="node-meta">${d.side} &middot; ${d.group || 'No group'}${d.young ? ' &middot; Young' : ''}${isLocked ? ' &middot; <span class="locked-tag">Locked</span>' : ''}</div>
     </div>
     ${hasCluster ? `
       <div class="cluster-section">
@@ -393,10 +612,14 @@ function showNodeInfo(d: GuestNode) {
         <div class="cluster-name-row">
           <input type="text" id="cluster-name-input"
             placeholder="Name this cluster..."
-            value="${currentClusterName.replace(/"/g, '&quot;')}" />
-          <button id="btn-set-cluster-name">Set</button>
+            value="${currentClusterName.replace(/"/g, '&quot;')}"
+            ${isLocked ? 'disabled' : ''} />
+          <button id="btn-set-cluster-name" ${isLocked ? 'disabled' : ''}>Set</button>
         </div>
         ${currentClusterName ? `<div class="cluster-current-name">Current: <strong>${currentClusterName}</strong></div>` : ''}
+        <button id="btn-toggle-lock" class="lock-button ${isLocked ? 'unlock' : 'lock'}">
+          ${isLocked ? 'Unlock cluster' : 'Lock cluster &amp; hide'}
+        </button>
       </div>
     ` : ''}
     ${connected.length > 0 ? `
@@ -411,12 +634,25 @@ function showNodeInfo(d: GuestNode) {
     const nameInput = document.getElementById('cluster-name-input') as HTMLInputElement;
     const setBtn = document.getElementById('btn-set-cluster-name')!;
     const applyName = () => {
+      if (isLocked) return;
       setClusterName(clusterMembers, nameInput.value);
       showNodeInfo(d);
     };
     setBtn.addEventListener('click', applyName);
     nameInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') applyName();
+    });
+
+    document.getElementById('btn-toggle-lock')!.addEventListener('click', () => {
+      const key = nodeKey(anchor);
+      if (lockedAnchors.has(key)) {
+        lockedAnchors.delete(key);
+      } else {
+        lockedAnchors.add(key);
+        clearSelection();
+      }
+      recomputeLockedIds();
+      applyFilters();
     });
   }
 
@@ -429,29 +665,27 @@ function showNodeInfo(d: GuestNode) {
         selectedNode = target;
         highlightNode(target, true);
         showNodeInfo(target);
-        zoomToNode(target);
       }
     });
   });
 }
 
-function zoomToNode(d: GuestNode) {
-  const transform = d3.zoomTransform(svg.node()!);
-  const scale = Math.max(transform.k, 1.5);
-  svg.transition().duration(500).call(
-    zoom.transform,
-    d3.zoomIdentity.translate(width / 2 - d.x! * scale, height / 2 - d.y! * scale).scale(scale)
-  );
-}
-
-function restartSimulation() {
+function restartSimulation(affected?: Iterable<number>) {
   const linkForce = simulation.force<d3.ForceLink<GuestNode, GuestEdge>>('link');
   if (linkForce) linkForce.links(edges);
-  simulation.alpha(0.3).restart();
+
+  if (affected !== undefined) {
+    // Edge add/remove: keep every node exactly where it is. No physics.
+    // (Positions are refreshed by render() -> ticked() in the caller.)
+    simulation.stop();
+  } else {
+    simulation.alpha(0.3).restart();
+  }
 }
 
 function dragStarted(event: d3.D3DragEvent<SVGCircleElement, GuestNode, GuestNode>) {
-  if (!event.active) simulation.alphaTarget(0.1).restart();
+  // Freeze the simulation entirely. Only the dragged node moves.
+  simulation.stop();
   event.subject.fx = event.subject.x;
   event.subject.fy = event.subject.y;
 }
@@ -459,12 +693,13 @@ function dragStarted(event: d3.D3DragEvent<SVGCircleElement, GuestNode, GuestNod
 function dragged(event: d3.D3DragEvent<SVGCircleElement, GuestNode, GuestNode>) {
   event.subject.fx = event.x;
   event.subject.fy = event.y;
+  event.subject.x = event.x;
+  event.subject.y = event.y;
+  ticked();
 }
 
-function dragEnded(event: d3.D3DragEvent<SVGCircleElement, GuestNode, GuestNode>) {
-  if (!event.active) simulation.alphaTarget(0);
-  event.subject.fx = null;
-  event.subject.fy = null;
+function dragEnded(_event: d3.D3DragEvent<SVGCircleElement, GuestNode, GuestNode>) {
+  // Leave fx/fy set so the node stays exactly where the user dropped it.
 }
 
 function updateStats() {
@@ -475,54 +710,217 @@ function updateStats() {
   const saraCount = nodes.filter(n => n.side === 'Sara').length;
   const gavrielCount = nodes.filter(n => n.side === 'Gavriel').length;
   const bothCount = nodes.filter(n => n.side === 'Both').length;
+  const lockedCount = lockedNodeIds.size;
+  const visibleCount = nodes.filter(isVisible).length;
+  const hiddenCount = totalGuests - visibleCount;
 
   el.innerHTML = `
-    <div>Guests: <strong>${totalGuests}</strong></div>
+    <div>Guests: <strong>${totalGuests}</strong> (${visibleCount} visible, ${hiddenCount} hidden)</div>
+    <div>Locked: <strong>${lockedCount}</strong> in ${lockedAnchors.size} cluster${lockedAnchors.size === 1 ? '' : 's'}</div>
     <div>Sara: <strong>${saraCount}</strong> / Gavriel: <strong>${gavrielCount}</strong> / Both: <strong>${bothCount}</strong></div>
     <div>Edges: <strong>${totalEdges}</strong> (${manualEdges} manual)</div>
     <div>Tables: <strong>${TABLES.length}</strong> (${TABLES.reduce((a, b) => a + b, 0)} seats)</div>
   `;
 }
 
-// Search
-const searchInput = document.getElementById('search-input') as HTMLInputElement;
-const searchResults = document.getElementById('search-results')!;
+function renderHiddenBridges() {
+  const el = document.getElementById('hidden-bridges-content');
+  if (!el) return;
 
-searchInput.addEventListener('input', () => {
-  const query = searchInput.value.trim().toLowerCase();
-  if (query.length < 2) {
-    searchResults.innerHTML = '';
-    nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle').classed('highlighted', false);
+  if (lockedNodeIds.size === 0 && !filterYoungOnly && !filterAdultsOnly) {
+    el.innerHTML = '<p class="hint">No filters active.</p>';
     return;
   }
 
-  const matches = nodes.filter(n =>
-    n.fullName.toLowerCase().includes(query) || n.group.toLowerCase().includes(query)
-  );
+  const bridges: Array<{ node: GuestNode; neighbors: GuestNode[] }> = [];
+  for (const n of nodes) {
+    if (isVisible(n)) continue;
+    const neighborIds = new Set<number>();
+    for (const e of edges) {
+      const s = e.source as GuestNode;
+      const t = e.target as GuestNode;
+      if (s.id === n.id && isVisible(t)) neighborIds.add(t.id);
+      else if (t.id === n.id && isVisible(s)) neighborIds.add(s.id);
+    }
+    if (neighborIds.size >= 2) {
+      bridges.push({
+        node: n,
+        neighbors: nodes.filter(x => neighborIds.has(x.id)),
+      });
+    }
+  }
 
-  nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle')
-    .classed('highlighted', d => matches.some(m => m.id === d.id));
+  if (bridges.length === 0) {
+    el.innerHTML = '<p class="hint">No hidden people are connecting visible clusters.</p>';
+    return;
+  }
 
-  searchResults.innerHTML = matches.slice(0, 20).map(m =>
-    `<div class="search-result-item" data-id="${m.id}">${m.fullName} <span style="color:var(--text-muted)">${m.group}</span></div>`
-  ).join('');
+  bridges.sort((a, b) => b.neighbors.length - a.neighbors.length);
 
-  searchResults.querySelectorAll('.search-result-item').forEach(item => {
+  el.innerHTML = bridges.map(b => {
+    const groupCounts = new Map<string, number>();
+    for (const nb of b.neighbors) {
+      groupCounts.set(nb.group || '(no group)', (groupCounts.get(nb.group || '(no group)') || 0) + 1);
+    }
+    const groupSummary = Array.from(groupCounts.entries())
+      .map(([g, c]) => `${g} (${c})`).join(', ');
+    const reason = lockedNodeIds.has(b.node.id) ? 'locked' : 'not young';
+    return `<div class="bridge-item" data-id="${b.node.id}">
+      <div class="bridge-name">${b.node.fullName} <span class="bridge-tag">${reason}</span></div>
+      <div class="bridge-meta">in <em>${b.node.group || 'no group'}</em></div>
+      <div class="bridge-meta">bridges ${b.neighbors.length} visible &middot; ${groupSummary}</div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll<HTMLElement>('.bridge-item').forEach(item => {
     item.addEventListener('click', () => {
-      const targetId = parseInt((item as HTMLElement).dataset.id!);
-      const target = nodes.find(n => n.id === targetId);
-      if (target) {
-        clearSelection();
-        searchInput.value = '';
-        searchResults.innerHTML = '';
-        nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle').classed('highlighted', false);
-        selectedNode = target;
-        highlightNode(target, true);
-        showNodeInfo(target);
-        zoomToNode(target);
+      const id = parseInt(item.dataset.id!);
+      const target = nodes.find(n => n.id === id);
+      if (!target) return;
+      const wasFiltered = filterYoungOnly || filterAdultsOnly;
+      filterYoungOnly = false;
+      filterAdultsOnly = false;
+      filterYoungEl.checked = false;
+      filterAdultsEl.checked = false;
+      applyFilters();
+      clearSelection();
+      selectedNode = target;
+      highlightNode(target, true);
+      showNodeInfo(target);
+      if (wasFiltered) {
+        const status = document.getElementById('reimport-status')!;
+        status.textContent = `Showing all (was filtered). Toggle back when done.`;
+        status.className = '';
       }
     });
   });
+}
+
+function renderLockedClustersList() {
+  const el = document.getElementById('locked-clusters-content');
+  if (!el) return;
+
+  if (lockedAnchors.size === 0) {
+    el.innerHTML = '<p class="hint">No locked clusters. Lock a cluster from its selection panel to hide it.</p>';
+    return;
+  }
+
+  const items: string[] = [];
+  for (const key of lockedAnchors) {
+    const anchor = nodesByKey.get(key);
+    if (!anchor) {
+      items.push(`<div class="locked-cluster-item missing">
+        <div class="locked-cluster-name">(missing) <span class="locked-cluster-key">${key}</span></div>
+        <button class="btn-unlock" data-key="${key}">Unlock</button>
+      </div>`);
+      continue;
+    }
+    const members = getClusterMembers(anchor.id);
+    const name = getClusterName(members) || `${anchor.fullName}'s cluster`;
+    items.push(`<div class="locked-cluster-item">
+      <div class="locked-cluster-info">
+        <div class="locked-cluster-name">${name}</div>
+        <div class="locked-cluster-meta">${members.length} ${members.length === 1 ? 'person' : 'people'}</div>
+      </div>
+      <button class="btn-unlock" data-key="${key}">Unlock</button>
+    </div>`);
+  }
+  el.innerHTML = items.join('');
+
+  el.querySelectorAll<HTMLButtonElement>('.btn-unlock').forEach(btn => {
+    btn.addEventListener('click', () => {
+      lockedAnchors.delete(btn.dataset.key!);
+      recomputeLockedIds();
+      applyFilters();
+    });
+  });
+}
+
+// Pan to a node without changing the current zoom level (translate-only).
+function panToNode(d: GuestNode) {
+  const transform = d3.zoomTransform(svg.node()!);
+  const k = transform.k;
+  const target = d3.zoomIdentity
+    .translate(width / 2 - d.x! * k, height / 2 - d.y! * k)
+    .scale(k);
+  svg.transition().duration(350).call(zoom.transform, target);
+}
+
+// Search
+const searchInput = document.getElementById('search-input') as HTMLInputElement;
+const searchResults = document.getElementById('search-results')!;
+const searchMeta = document.getElementById('search-meta')!;
+
+let currentMatches: GuestNode[] = [];
+
+function clearSearchHighlights() {
+  currentMatches = [];
+  searchResults.innerHTML = '';
+  searchMeta.innerHTML = '';
+  nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle').classed('highlighted', false);
+}
+
+function renderSearch(query: string) {
+  if (query.length < 2) {
+    clearSearchHighlights();
+    return;
+  }
+
+  currentMatches = nodes.filter(n =>
+    n.fullName.toLowerCase().includes(query) || n.group.toLowerCase().includes(query)
+  );
+
+  const matchIds = new Set(currentMatches.map(m => m.id));
+  nodeGroup.selectAll<SVGCircleElement, GuestNode>('circle')
+    .classed('highlighted', d => matchIds.has(d.id));
+
+  const totalText = currentMatches.length === 0
+    ? 'No matches'
+    : `${currentMatches.length} match${currentMatches.length === 1 ? '' : 'es'} highlighted in yellow${currentMatches.length > 20 ? ' (showing top 20)' : ''}`;
+  searchMeta.textContent = totalText;
+
+  searchResults.innerHTML = currentMatches.slice(0, 20).map(m =>
+    `<div class="search-result-item" data-id="${m.id}">
+       <div class="row-main">${m.fullName} <span style="color:var(--text-muted)">${m.group || ''}</span></div>
+       <button class="row-go" data-id="${m.id}" title="Pan to this person (keeps your zoom)">Find</button>
+     </div>`
+  ).join('');
+
+  // Clicking a row (or the Find button) only pans to the person. It does NOT
+  // set them as the current selection — otherwise a later click on the graph
+  // would treat that searched person as the first selection and create a
+  // surprise edge.
+  const panToById = (id: number) => {
+    const target = nodes.find(n => n.id === id);
+    if (target) panToNode(target);
+  };
+
+  searchResults.querySelectorAll<HTMLElement>('.search-result-item').forEach(item => {
+    item.addEventListener('click', () => {
+      panToById(parseInt(item.dataset.id!));
+    });
+  });
+
+  searchResults.querySelectorAll<HTMLButtonElement>('.row-go').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panToById(parseInt(btn.dataset.id!));
+    });
+  });
+}
+
+searchInput.addEventListener('input', () => {
+  renderSearch(searchInput.value.trim().toLowerCase());
+});
+
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && currentMatches.length > 0) {
+    e.preventDefault();
+    panToNode(currentMatches[0]);
+  } else if (e.key === 'Escape') {
+    searchInput.value = '';
+    clearSearchHighlights();
+  }
 });
 
 // Connect To
@@ -596,11 +994,16 @@ document.getElementById('btn-connect')!.addEventListener('click', () => {
     connectStatus.className = 'error';
     return;
   }
-  addEdge(connectA, connectB, false);
-  restartSimulation();
+  const affected = [connectA.id, connectB.id];
+  if (!addEdge(connectA, connectB, false)) {
+    connectStatus.textContent = 'One of them is in a locked cluster';
+    connectStatus.className = 'error';
+    return;
+  }
+  restartSimulation(affected);
   render();
+  recomputeLockedIds();
   applyFilters();
-  updateStats();
   connectStatus.textContent = `Connected ${connectA.name} ↔ ${connectB.name}`;
   connectStatus.className = 'success';
 
@@ -629,7 +1032,7 @@ function loadEdges(event: Event) {
     if (deserializeState(e.target!.result as string)) {
       restartSimulation();
       render();
-      updateStats();
+      applyFilters();
     } else {
       alert('Invalid file format');
     }
@@ -640,7 +1043,7 @@ function loadEdges(event: Event) {
 
 function exportToExcel() {
   const visited = new Set<number>();
-  const assignments: Array<{ name: string; surname: string; cluster: string }> = [];
+  const assignments: Array<{ rowIndex?: number; name: string; surname: string; cluster: string }> = [];
 
   for (const node of nodes) {
     if (visited.has(node.id)) continue;
@@ -648,7 +1051,7 @@ function exportToExcel() {
     const name = getClusterName(members) || '';
     for (const m of members) {
       visited.add(m.id);
-      assignments.push({ name: m.name, surname: m.surname, cluster: name });
+      assignments.push({ rowIndex: m.rowIndex, name: m.name, surname: m.surname, cluster: name });
     }
   }
 
@@ -660,56 +1063,220 @@ function exportToExcel() {
   URL.revokeObjectURL(a.href);
 }
 
-// Auto-save to localStorage
+// Persistence uses name-keys ("name|surname") so it survives reimports.
 function serializeState() {
+  const clusterNameEntries: Array<{ anchor: string; name: string }> = [];
+  for (const [id, name] of clusterNames.entries()) {
+    const anchor = nodes.find(n => n.id === id);
+    if (anchor) clusterNameEntries.push({ anchor: nodeKey(anchor), name });
+  }
   return {
+    version: 2,
     edges: edges.map(e => ({
-      source: (e.source as GuestNode).id,
-      target: (e.target as GuestNode).id,
+      source: nodeKey(e.source as GuestNode),
+      target: nodeKey(e.target as GuestNode),
       initial: e.initial,
     })),
-    clusterNames: Array.from(clusterNames.entries()),
+    clusterNames: clusterNameEntries,
+    lockedClusters: Array.from(lockedAnchors).map(anchor => ({ anchor })),
   };
 }
 
 function deserializeState(raw: string): boolean {
   try {
     const data = JSON.parse(raw);
-    const edgeList: Array<{ source: number; target: number; initial: boolean }> =
-      Array.isArray(data) ? data : data.edges;
+    const isV2 = data && typeof data === 'object' && data.version === 2;
+
     edges = [];
     edgeSet.clear();
+    clusterNames.clear();
+    lockedAnchors.clear();
+
+    const edgeList: Array<{ source: number | string; target: number | string; initial: boolean }> =
+      Array.isArray(data) ? data : (data.edges || []);
+
+    const resolve = (key: number | string): GuestNode | undefined => {
+      if (typeof key === 'number') return nodes.find(n => n.id === key);
+      return nodesByKey.get(key);
+    };
+
     for (const d of edgeList) {
-      const sourceNode = nodes.find(n => n.id === d.source);
-      const targetNode = nodes.find(n => n.id === d.target);
+      const sourceNode = resolve(d.source);
+      const targetNode = resolve(d.target);
       if (sourceNode && targetNode) {
-        addEdge(sourceNode, targetNode, d.initial);
+        // Bypass the locked guard during load by inserting directly.
+        const k = edgeKey(sourceNode.id, targetNode.id);
+        if (!edgeSet.has(k)) {
+          edgeSet.add(k);
+          edges.push({ source: sourceNode, target: targetNode, initial: d.initial });
+        }
       }
     }
-    clusterNames.clear();
-    if (data.clusterNames) {
-      for (const [key, name] of data.clusterNames) {
+
+    if (isV2 && Array.isArray(data.clusterNames)) {
+      for (const entry of data.clusterNames as Array<{ anchor: string; name: string }>) {
+        const anchor = nodesByKey.get(entry.anchor);
+        if (!anchor) continue;
+        const members = getClusterMembers(anchor.id);
+        const minId = Math.min(...members.map(m => m.id));
+        clusterNames.set(minId, entry.name);
+      }
+    } else if (data.clusterNames) {
+      for (const [key, name] of data.clusterNames as Array<[number, string]>) {
         clusterNames.set(key, name);
       }
     }
+
+    if (isV2 && Array.isArray(data.lockedClusters)) {
+      for (const entry of data.lockedClusters as Array<{ anchor: string }>) {
+        if (entry && typeof entry.anchor === 'string') lockedAnchors.add(entry.anchor);
+      }
+    }
+
+    recomputeLockedIds();
     return true;
   } catch {
     return false;
   }
 }
 
+// If localStorage had saved state but we failed to load it, do NOT autoSave —
+// otherwise we'd silently overwrite a recoverable backup with whatever
+// arbitrary state happens to be in memory (e.g. freshly-generated initial
+// edges).
+let autoSaveEnabled = true;
+
+// Rolling backup slots so we can recover if something corrupts the main state.
+const STATE_KEY = 'wedding-seating-state';
+const BACKUP_KEYS = [
+  'wedding-seating-state.backup1',
+  'wedding-seating-state.backup2',
+  'wedding-seating-state.backup3',
+];
+const MIN_BACKUP_INTERVAL_MS = 60_000; // rotate at most once a minute
+let lastBackupAt = 0;
+
+function rotateBackup(prevValue: string) {
+  const now = Date.now();
+  if (now - lastBackupAt < MIN_BACKUP_INTERVAL_MS) return;
+  lastBackupAt = now;
+  // shift backup1 -> 2 -> 3, write current "prev" to backup1
+  const b1 = localStorage.getItem(BACKUP_KEYS[0]);
+  const b2 = localStorage.getItem(BACKUP_KEYS[1]);
+  if (b2) localStorage.setItem(BACKUP_KEYS[2], b2);
+  if (b1) localStorage.setItem(BACKUP_KEYS[1], b1);
+  localStorage.setItem(BACKUP_KEYS[0], prevValue);
+}
+
 function autoSave() {
-  localStorage.setItem('wedding-seating-state', JSON.stringify(serializeState()));
+  if (!autoSaveEnabled) return;
+  const current = localStorage.getItem(STATE_KEY);
+  const next = JSON.stringify(serializeState());
+  if (current && current !== next) {
+    rotateBackup(current);
+  }
+  localStorage.setItem(STATE_KEY, next);
 }
 
 function autoLoad() {
   const saved = localStorage.getItem('wedding-seating-state')
     || localStorage.getItem('wedding-seating-edges');
-  if (!saved) return false;
-  return deserializeState(saved);
+  if (!saved) return { hadSaved: false, loaded: false };
+  const loaded = deserializeState(saved);
+  if (!loaded) {
+    console.error('Wedding seating: localStorage had saved state but failed to deserialize. Auto-save disabled to preserve recovery.');
+    autoSaveEnabled = false;
+  }
+  return { hadSaved: true, loaded };
 }
 
 setInterval(autoSave, 5000);
+window.addEventListener('beforeunload', autoSave);
+
+document.getElementById('btn-reset-all')!.addEventListener('click', () => {
+  if (!confirm('This will permanently delete ALL saved state (edges, cluster names, locks) including every backup slot. The guest list will be preserved. Continue?')) return;
+  if (!confirm('Really? This cannot be undone unless you have a JSON file saved via the Save button.')) return;
+  // Disable autoSave first so it doesn't immediately re-save before reload.
+  autoSaveEnabled = false;
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('wedding-seating-'));
+  for (const k of keys) localStorage.removeItem(k);
+  // Hard reload (skip the beforeunload save).
+  window.removeEventListener('beforeunload', autoSave);
+  location.reload();
+});
+
+document.getElementById('btn-restore-backup')!.addEventListener('click', () => {
+  // List candidate slots: current + 3 rolling backups
+  const slots: Array<{ key: string; label: string; edges: number; raw: string }> = [];
+  const candidates = [STATE_KEY, ...BACKUP_KEYS];
+  for (const key of candidates) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      const edges = Array.isArray(parsed) ? parsed.length : (parsed.edges?.length ?? 0);
+      slots.push({ key, label: key.replace('wedding-seating-state', 'current'), edges, raw });
+    } catch {
+      slots.push({ key, label: `${key} (unparseable)`, edges: 0, raw });
+    }
+  }
+  if (slots.length === 0) {
+    alert('No localStorage state found in any slot.');
+    return;
+  }
+  const menu = slots
+    .map((s, i) => `${i + 1}. ${s.label}: ${s.edges} edges`)
+    .join('\n');
+  const choice = window.prompt(
+    `Available state slots:\n\n${menu}\n\nEnter number to restore (or Cancel):`,
+    '2',
+  );
+  if (!choice) return;
+  const idx = parseInt(choice) - 1;
+  const picked = slots[idx];
+  if (!picked) {
+    alert('Invalid choice.');
+    return;
+  }
+  if (!confirm(`Restore "${picked.label}" with ${picked.edges} edges? This will replace your current state.`)) return;
+
+  // Snapshot the CURRENT state to a fresh backup slot first so we never destroy data.
+  const cur = localStorage.getItem(STATE_KEY);
+  if (cur) rotateBackup(cur);
+
+  if (deserializeState(picked.raw)) {
+    localStorage.setItem(STATE_KEY, picked.raw);
+    autoSaveEnabled = true;
+    restartSimulation();
+    render();
+    applyFilters();
+    alert(`Restored ${picked.edges} edges from "${picked.label}".`);
+  } else {
+    alert(`Couldn't deserialize "${picked.label}". Slot raw content is still in localStorage if you want to inspect manually.`);
+  }
+});
+
+document.getElementById('btn-reimport')!.addEventListener('click', async () => {
+  const btn = document.getElementById('btn-reimport') as HTMLButtonElement;
+  const status = document.getElementById('reimport-status')!;
+  btn.disabled = true;
+  status.textContent = 'Pulling latest from sheet...';
+  status.className = '';
+  try {
+    autoSave();
+    const resp = await fetch('/api/refresh-from-sheet', { method: 'POST' });
+    if (!resp.ok) {
+      const text = await resp.text();
+      throw new Error(`HTTP ${resp.status}: ${text.slice(0, 200)}`);
+    }
+    status.textContent = 'Reloading...';
+    location.reload();
+  } catch (err) {
+    status.textContent = `Failed: ${(err as Error).message}`;
+    status.className = 'error';
+    btn.disabled = false;
+  }
+});
 
 svg.on('click', () => clearSelection());
 
@@ -718,16 +1285,25 @@ window.addEventListener('resize', () => {
   height = container.clientHeight;
   svg.attr('width', width).attr('height', height);
   if (simulation) {
-    simulation.force('center', d3.forceCenter(width / 2, height / 2).strength(0.05));
-    simulation.alpha(0.1).restart();
+    // Replace with a fresh visible-only center force at the new dimensions.
+    simulation.force('center', visibleCenterForce(width / 2, height / 2, 0.12));
+    // Don't re-energize on resize — keeps everything in place.
   }
 });
 
 (async () => {
   await init();
-  if (autoLoad()) {
-    restartSimulation();
-    render();
-    updateStats();
+  const result = autoLoad();
+  if (result.hadSaved && !result.loaded) {
+    const status = document.getElementById('reimport-status');
+    if (status) {
+      status.textContent = 'Could not load saved state. Auto-save disabled — see console.';
+      status.className = 'error';
+    }
   }
+  // The Table column is no longer used to seed edges. The graph starts empty
+  // on first load (or after Reset All); the user builds all connections by hand.
+  restartSimulation();
+  render();
+  applyFilters();
 })();

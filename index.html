@@ -20,22 +20,37 @@
           </div>
           <div class="actions">
             <button id="btn-reset-zoom" title="Reset zoom">Reset Zoom</button>
+            <button id="btn-repack" title="Pull visible guests close to the center">Repack</button>
             <button id="btn-clear-selection" title="Clear selection">Clear Selection</button>
+            <button id="btn-reimport" title="Pull latest from Google Sheet (keeps your work)">Reimport from Sheet</button>
             <button id="btn-save" title="Save edges to file">Save</button>
             <button id="btn-load" title="Load edges from file">Load</button>
+            <button id="btn-restore-backup" title="Restore from an automatic localStorage backup">Restore Backup</button>
+            <button id="btn-reset-all" title="Wipe ALL saved state (edges, clusters, locks) and start over">Reset All</button>
             <button id="btn-export-excel" title="Export cluster names to Excel">Export to Excel</button>
             <input type="file" id="file-input" accept=".json" hidden />
           </div>
+          <div id="reimport-status"></div>
         </div>
       </header>
       <div id="main-container">
         <aside id="sidebar">
+          <div id="search-container">
+            <h3>Search</h3>
+            <input type="text" id="search-input" placeholder="Type a name to highlight..." />
+            <div class="search-meta" id="search-meta"></div>
+            <div id="search-results"></div>
+          </div>
           <div id="filters">
             <h3>Filters</h3>
             <div class="filter-group">
               <label class="filter-toggle">
                 <input type="checkbox" id="filter-young" />
                 <span>Show only young</span>
+              </label>
+              <label class="filter-toggle">
+                <input type="checkbox" id="filter-adults" />
+                <span>Show only adults</span>
               </label>
             </div>
           </div>
@@ -57,10 +72,14 @@
             <h3>Stats</h3>
             <div id="stats-content"></div>
           </div>
-          <div id="search-container">
-            <h3>Search</h3>
-            <input type="text" id="search-input" placeholder="Search by name..." />
-            <div id="search-results"></div>
+          <div id="locked-clusters">
+            <h3>Locked Clusters</h3>
+            <div id="locked-clusters-content"></div>
+          </div>
+          <div id="hidden-bridges">
+            <h3>Hidden Bridges</h3>
+            <p class="hint">Hidden people who connect visible clusters &mdash; usually leftover edges from before someone changed group/young in the sheet. Click to investigate.</p>
+            <div id="hidden-bridges-content"></div>
           </div>
           <div id="connect-container">
             <h3>Connect To</h3>

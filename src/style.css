@@ -197,14 +197,19 @@ button:hover {
   gap: 4px;
 }
 
+#search-container {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
 #search-input {
   width: 100%;
   background: var(--surface2);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-family: inherit;
   outline: none;
   transition: border-color 0.15s;
@@ -212,20 +217,34 @@ button:hover {
 
 #search-input:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.18);
+}
+
+.search-meta {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.search-meta:empty {
+  display: none;
 }
 
 #search-results {
-  margin-top: 8px;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 200px;
+  max-height: 280px;
   overflow-y: auto;
 }
 
 .search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: 4px;
   cursor: pointer;
   transition: background 0.1s;
@@ -233,6 +252,30 @@ button:hover {
 
 .search-result-item:hover {
   background: var(--surface2);
+}
+
+.search-result-item .row-main {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-item .row-go {
+  flex-shrink: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.search-result-item .row-go:hover {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 #graph-container {
@@ -263,9 +306,15 @@ button:hover {
   stroke-width: 3;
 }
 
+@keyframes highlight-pulse {
+  0%, 100% { stroke-width: 5; }
+  50% { stroke-width: 9; }
+}
+
 .node-circle.highlighted {
   stroke: #fbbf24;
-  stroke-width: 3;
+  stroke-width: 5;
+  animation: highlight-pulse 1.1s ease-in-out infinite;
 }
 
 .node-label {
@@ -528,6 +577,185 @@ button:hover {
 
 #connect-status.error {
   color: #f87171;
+}
+
+/* Lock cluster controls */
+.lock-button {
+  margin-top: 8px;
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+.lock-button.lock {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.lock-button.unlock {
+  background: #b45309;
+  border-color: #b45309;
+  color: #fff;
+}
+
+.lock-button.unlock:hover {
+  background: #92400e;
+}
+
+.locked-tag {
+  display: inline-block;
+  background: #b45309;
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+#locked-clusters-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.locked-cluster-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.locked-cluster-item.missing {
+  opacity: 0.6;
+}
+
+.locked-cluster-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.locked-cluster-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.locked-cluster-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.locked-cluster-key {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.btn-unlock {
+  font-size: 11px;
+  padding: 3px 8px;
+  flex-shrink: 0;
+}
+
+/* Hidden bridges */
+#hidden-bridges-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bridge-item {
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+  border-left: 3px solid #f59e0b;
+}
+
+.bridge-item:hover {
+  background: var(--border);
+}
+
+.bridge-name {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bridge-tag {
+  display: inline-block;
+  background: #f59e0b;
+  color: #1a1d27;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.bridge-meta {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* Reimport status */
+#reimport-status {
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#reimport-status:empty {
+  display: none;
+}
+
+#reimport-status.error {
+  color: #f87171;
+}
+
+#btn-reimport,
+#btn-repack {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+#btn-reimport:hover:not(:disabled),
+#btn-repack:hover:not(:disabled) {
+  background: #5a52e0;
+}
+
+#btn-reset-all {
+  background: #7f1d1d;
+  border-color: #7f1d1d;
+  color: #fff;
+}
+
+#btn-reset-all:hover {
+  background: #991b1b;
+}
+
+#btn-reimport:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 ::-webkit-scrollbar {
