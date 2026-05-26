@@ -183,6 +183,7 @@ document.getElementById('btn-repack')!.addEventListener('click', () => {
 
 document.getElementById('btn-save')!.addEventListener('click', saveEdges);
 document.getElementById('btn-export-excel')!.addEventListener('click', exportToExcel);
+document.getElementById('btn-export-locked')!.addEventListener('click', exportLockedClusters);
 document.getElementById('btn-load')!.addEventListener('click', () => {
   document.getElementById('file-input')!.click();
 });
@@ -1061,6 +1062,89 @@ function exportToExcel() {
   a.download = 'cluster-assignments.json';
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function buildLockedClustersPayload() {
+  const clusters: Array<{
+    name: string;
+    size: number;
+    anchor: string;
+    members: Array<{ name: string; surname: string; fullName: string; side: string; young: boolean }>;
+  }> = [];
+
+  for (const key of lockedAnchors) {
+    const anchor = nodesByKey.get(key);
+    if (!anchor) continue;
+    const members = getClusterMembers(anchor.id);
+    const name = getClusterName(members) || `${anchor.fullName}'s cluster`;
+    // Stable ordering: anchor first, then alphabetical by full name.
+    const sorted = [...members].sort((a, b) => {
+      if (a.id === anchor.id) return -1;
+      if (b.id === anchor.id) return 1;
+      return a.fullName.localeCompare(b.fullName);
+    });
+    clusters.push({
+      name,
+      size: members.length,
+      anchor: key,
+      members: sorted.map(m => ({
+        name: m.name,
+        surname: m.surname,
+        fullName: m.fullName,
+        side: m.side,
+        young: m.young,
+      })),
+    });
+  }
+
+  clusters.sort((a, b) => a.name.localeCompare(b.name));
+
+  return {
+    exportedAt: new Date().toISOString(),
+    totalClusters: clusters.length,
+    totalGuests: clusters.reduce((acc, c) => acc + c.size, 0),
+    clusters,
+  };
+}
+
+async function exportLockedClusters() {
+  const btn = document.getElementById('btn-export-locked') as HTMLButtonElement;
+  const status = document.getElementById('reimport-status')!;
+
+  if (lockedAnchors.size === 0) {
+    status.textContent = 'No locked clusters to export. Lock at least one cluster first.';
+    status.className = 'error';
+    return;
+  }
+
+  const payload = buildLockedClustersPayload();
+
+  btn.disabled = true;
+  status.textContent = `Writing ${payload.totalClusters} cluster${payload.totalClusters === 1 ? '' : 's'} (${payload.totalGuests} guests) to the sheet...`;
+  status.className = '';
+
+  try {
+    const resp = await fetch('/api/export-locked-clusters', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const text = await resp.text();
+    let parsed: { ok?: boolean; stdout?: string; stderr?: string; error?: string } = {};
+    try { parsed = JSON.parse(text); } catch { /* keep raw */ }
+
+    if (!resp.ok || !parsed.ok) {
+      const detail = parsed.stderr?.trim() || parsed.error || text.slice(0, 200);
+      throw new Error(detail || `HTTP ${resp.status}`);
+    }
+    status.textContent = `Done. Wrote ${payload.totalClusters} cluster${payload.totalClusters === 1 ? '' : 's'} (${payload.totalGuests} guests) to the "Locked Clusters" tab.`;
+    status.className = 'success';
+  } catch (err) {
+    status.textContent = `Export failed: ${(err as Error).message}`;
+    status.className = 'error';
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // Persistence uses name-keys ("name|surname") so it survives reimports.

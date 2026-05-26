@@ -49,6 +49,24 @@ npm run export             # writes cluster names into the Table column
 npm run export -- --dry-run  # preview without writing
 ```
 
+**Export only locked clusters** (app -> Sheet, dedicated `Locked Clusters` tab):
+
+Click **Export Locked -> Sheet** in the toolbar. The dev server hands the
+current locked clusters straight to the Python script, which rewrites a
+`Locked Clusters` tab in the same Google Sheet. No file download, no extra
+command. Output is one column: each cluster gets a bolded header row
+`Table <name> of size <N>`, followed by one row per guest (full name), with a
+blank row between clusters.
+
+You can also run the script manually if you have a JSON payload from somewhere
+else:
+
+```bash
+npm run export-locked -- --input path/to/locked-clusters.json
+npm run export-locked -- --dry-run --input path/to/locked-clusters.json
+npm run export-locked -- --tab "Final Tables" --input path/to/locked-clusters.json
+```
+
 ## Requirements
 
 - Node.js 18+
@@ -62,5 +80,6 @@ npm run export -- --dry-run  # preview without writing
 | `npm start`      | Pull guests from Google Sheets + launch dev server |
 | `npm run import` | Re-pull guests from Google Sheets only             |
 | `npm run export` | Write cluster names back to the Google Sheet       |
+| `npm run export-locked` | Write only locked clusters into a "Locked Clusters" tab |
 | `npm run dev`    | Launch dev server (skip import)                    |
 | `npm run build`  | Production build                                   |

@@ -6,6 +6,7 @@
   "scripts": {
     "import": "python3 scripts/import-guests.py",
     "export": "python3 scripts/export-to-sheet.py",
+    "export-locked": "python3 scripts/export-locked-clusters.py",
     "dev": "vite",
     "start": "python3 scripts/import-guests.py && vite",
     "build": "tsc && vite build",
