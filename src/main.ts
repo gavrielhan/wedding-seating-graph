@@ -34,11 +34,17 @@ const SIDE_COLORS: Record<string, string> = {
   Both: '#8b5cf6',
 };
 
-const TABLES = [
-  ...Array(2).fill(24),
-  ...Array(4).fill(14),
-  ...Array(18).fill(12),
+// Venue inventory: how many physical tables of each size exist.
+const VENUE_TABLE_INVENTORY: ReadonlyArray<{ size: number; count: number }> = [
+  { size: 12, count: 16 },
+  { size: 14, count: 2 },
+  { size: 18, count: 2 },
+  { size: 24, count: 4 },
 ];
+
+const VENUE_TABLE_SIZES = VENUE_TABLE_INVENTORY.map(t => t.size);
+
+const TABLES = VENUE_TABLE_INVENTORY.flatMap(t => Array(t.count).fill(t.size));
 
 let nodes: GuestNode[] = [];
 let edges: GuestEdge[] = [];
@@ -63,7 +69,48 @@ function nodeKey(n: { name: string; surname: string }): string {
 
 let nodesByKey = new Map<string, GuestNode>();
 
+// Collapse lockedAnchors so each physical locked cluster is represented by
+// exactly ONE anchor: the name-key of the lowest-id member of that cluster.
+//
+// Two anchors can end up in the same connected component after reimports or
+// loads (runtime ids reshuffle; the original "min-id member" at lock time may
+// no longer be the min-id member now). Without this, downstream code that
+// iterates lockedAnchors (the export, the sidebar list, the stats counter)
+// emits the same cluster multiple times — which surfaces as members of the
+// cluster appearing as title rows of "their own" cluster.
+//
+// Unresolvable anchors (e.g., a guest removed from the sheet) are kept as-is
+// so the user can still see and unlock them from the sidebar.
+function canonicalizeLockedAnchors() {
+  const next = new Set<string>();
+  const seenClusterMinId = new Set<number>();
+
+  for (const key of lockedAnchors) {
+    const anchor = nodesByKey.get(key);
+    if (!anchor) {
+      next.add(key);
+      continue;
+    }
+    const members = getClusterMembers(anchor.id);
+    const minId = Math.min(...members.map(m => m.id));
+    if (seenClusterMinId.has(minId)) continue;
+    seenClusterMinId.add(minId);
+    const canonical = members.find(m => m.id === minId)!;
+    next.add(nodeKey(canonical));
+  }
+
+  if (next.size === lockedAnchors.size) {
+    let identical = true;
+    for (const k of next) if (!lockedAnchors.has(k)) { identical = false; break; }
+    if (identical) return;
+  }
+
+  lockedAnchors.clear();
+  for (const k of next) lockedAnchors.add(k);
+}
+
 function recomputeLockedIds() {
+  canonicalizeLockedAnchors();
   const ids = new Set<number>();
   for (const key of lockedAnchors) {
     const anchor = nodesByKey.get(key);
@@ -133,6 +180,79 @@ function getClusterKey(members: GuestNode[]): number {
 
 function getClusterName(members: GuestNode[]): string | undefined {
   return clusterNames.get(getClusterKey(members));
+}
+
+// BFS over edges, but only through nodes in lockedNodeIds. A single lock action
+// can span multiple graph components if old anchors accumulated; exporting via
+// getClusterMembers() (full graph) then produced overlapping tables and extra
+// bold header rows titled after individual members.
+function getLockedConnectedComponents(): GuestNode[][] {
+  const lockedIds = lockedNodeIds;
+  const visited = new Set<number>();
+  const components: GuestNode[][] = [];
+
+  for (const n of nodes) {
+    if (!lockedIds.has(n.id) || visited.has(n.id)) continue;
+    const component: GuestNode[] = [];
+    const queue = [n.id];
+    visited.add(n.id);
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      const node = nodes.find(x => x.id === current)!;
+      component.push(node);
+      for (const e of edges) {
+        const sId = (e.source as GuestNode).id;
+        const tId = (e.target as GuestNode).id;
+        const other = sId === current ? tId : tId === current ? sId : -1;
+        if (other < 0 || !lockedIds.has(other) || visited.has(other)) continue;
+        visited.add(other);
+        queue.push(other);
+      }
+    }
+    components.push(component);
+  }
+  return components;
+}
+
+// Prefer the name stored for the whole component; otherwise any legacy name
+// keyed by a member id inside it (from when subgroups were named separately).
+function getClusterNameForComponent(members: GuestNode[]): string | undefined {
+  const whole = getClusterName(members);
+  if (whole) return whole;
+  for (const m of members) {
+    const legacy = clusterNames.get(m.id);
+    if (legacy) return legacy;
+  }
+  return undefined;
+}
+
+function memberSetKey(members: Array<{ fullName: string }>): string {
+  return members.map(m => m.fullName.trim().toLowerCase()).sort().join('\0');
+}
+
+// Smallest venue table size that fits the cluster (round up).
+function roundUpVenueTableSize(clusterSize: number): number {
+  for (const size of VENUE_TABLE_SIZES) {
+    if (clusterSize <= size) return size;
+  }
+  return VENUE_TABLE_SIZES[VENUE_TABLE_SIZES.length - 1]!;
+}
+
+function buildVenueTableSummary(
+  clusters: Array<{ size: number }>,
+): { sizes: number[]; have: Record<number, number>; needed: Record<number, number> } {
+  const sizes = [...VENUE_TABLE_SIZES];
+  const have: Record<number, number> = {};
+  const needed: Record<number, number> = {};
+  for (const { size: tableSize, count } of VENUE_TABLE_INVENTORY) {
+    have[tableSize] = count;
+    needed[tableSize] = 0;
+  }
+  for (const cluster of clusters) {
+    const assigned = roundUpVenueTableSize(cluster.size);
+    needed[assigned] = (needed[assigned] ?? 0) + 1;
+  }
+  return { sizes, have, needed };
 }
 
 function setClusterName(members: GuestNode[], name: string) {
@@ -715,9 +835,11 @@ function updateStats() {
   const visibleCount = nodes.filter(isVisible).length;
   const hiddenCount = totalGuests - visibleCount;
 
+  const lockedClusterCount = getLockedConnectedComponents().length;
+
   el.innerHTML = `
     <div>Guests: <strong>${totalGuests}</strong> (${visibleCount} visible, ${hiddenCount} hidden)</div>
-    <div>Locked: <strong>${lockedCount}</strong> in ${lockedAnchors.size} cluster${lockedAnchors.size === 1 ? '' : 's'}</div>
+    <div>Locked: <strong>${lockedCount}</strong> in ${lockedClusterCount} cluster${lockedClusterCount === 1 ? '' : 's'}</div>
     <div>Sara: <strong>${saraCount}</strong> / Gavriel: <strong>${gavrielCount}</strong> / Both: <strong>${bothCount}</strong></div>
     <div>Edges: <strong>${totalEdges}</strong> (${manualEdges} manual)</div>
     <div>Tables: <strong>${TABLES.length}</strong> (${TABLES.reduce((a, b) => a + b, 0)} seats)</div>
@@ -807,22 +929,24 @@ function renderLockedClustersList() {
   }
 
   const items: string[] = [];
-  for (const key of lockedAnchors) {
-    const anchor = nodesByKey.get(key);
-    if (!anchor) {
-      items.push(`<div class="locked-cluster-item missing">
-        <div class="locked-cluster-name">(missing) <span class="locked-cluster-key">${key}</span></div>
-        <button class="btn-unlock" data-key="${key}">Unlock</button>
-      </div>`);
-      continue;
-    }
-    const members = getClusterMembers(anchor.id);
-    const name = getClusterName(members) || `${anchor.fullName}'s cluster`;
+  let tableNum = 0;
+  for (const members of getLockedConnectedComponents()) {
+    if (members.length === 0) continue;
+    tableNum++;
+    const name = getClusterNameForComponent(members) || `Table ${tableNum}`;
+    const anchorNode = members.reduce((a, b) => a.id < b.id ? a : b);
     items.push(`<div class="locked-cluster-item">
       <div class="locked-cluster-info">
         <div class="locked-cluster-name">${name}</div>
         <div class="locked-cluster-meta">${members.length} ${members.length === 1 ? 'person' : 'people'}</div>
       </div>
+      <button class="btn-unlock" data-key="${nodeKey(anchorNode)}">Unlock</button>
+    </div>`);
+  }
+  for (const key of lockedAnchors) {
+    if (nodesByKey.has(key)) continue;
+    items.push(`<div class="locked-cluster-item missing">
+      <div class="locked-cluster-name">(missing) <span class="locked-cluster-key">${key}</span></div>
       <button class="btn-unlock" data-key="${key}">Unlock</button>
     </div>`);
   }
@@ -830,7 +954,20 @@ function renderLockedClustersList() {
 
   el.querySelectorAll<HTMLButtonElement>('.btn-unlock').forEach(btn => {
     btn.addEventListener('click', () => {
-      lockedAnchors.delete(btn.dataset.key!);
+      // Unlocking removes ALL anchors in this physical cluster, not just the
+      // one whose button was clicked. Otherwise a redundant leftover anchor
+      // would keep the cluster locked.
+      const clickedKey = btn.dataset.key!;
+      const clickedAnchor = nodesByKey.get(clickedKey);
+      if (!clickedAnchor) {
+        lockedAnchors.delete(clickedKey);
+      } else {
+        const clusterIds = new Set(getClusterMembers(clickedAnchor.id).map(m => m.id));
+        for (const k of Array.from(lockedAnchors)) {
+          const a = nodesByKey.get(k);
+          if (a && clusterIds.has(a.id)) lockedAnchors.delete(k);
+        }
+      }
       recomputeLockedIds();
       applyFilters();
     });
@@ -1065,44 +1202,63 @@ function exportToExcel() {
 }
 
 function buildLockedClustersPayload() {
+  canonicalizeLockedAnchors();
+
   const clusters: Array<{
     name: string;
     size: number;
+    assignedTableSize: number;
     anchor: string;
     members: Array<{ name: string; surname: string; fullName: string; side: string; young: boolean }>;
   }> = [];
 
-  for (const key of lockedAnchors) {
-    const anchor = nodesByKey.get(key);
-    if (!anchor) continue;
-    const members = getClusterMembers(anchor.id);
-    const name = getClusterName(members) || `${anchor.fullName}'s cluster`;
-    // Stable ordering: anchor first, then alphabetical by full name.
-    const sorted = [...members].sort((a, b) => {
-      if (a.id === anchor.id) return -1;
-      if (b.id === anchor.id) return 1;
-      return a.fullName.localeCompare(b.fullName);
-    });
+  const seenMemberSets = new Set<string>();
+  let tableNum = 0;
+
+  for (const members of getLockedConnectedComponents()) {
+    if (members.length === 0) continue;
+
+    const memberPayload = members.map(m => ({
+      name: m.name,
+      surname: m.surname,
+      fullName: m.fullName,
+      side: m.side,
+      young: m.young,
+    }));
+
+    const setKey = memberSetKey(memberPayload);
+    if (seenMemberSets.has(setKey)) continue;
+    seenMemberSets.add(setKey);
+
+    tableNum++;
+    // Only use a user-assigned cluster name. Never put a guest's name in the
+    // title row (the old "X's cluster" fallback made members look like headers).
+    const explicitName = getClusterNameForComponent(members);
+    const name = explicitName || `Table ${tableNum}`;
+
+    const sorted = [...memberPayload].sort((a, b) =>
+      a.fullName.localeCompare(b.fullName),
+    );
+    const anchorNode = members.reduce((a, b) => a.id < b.id ? a : b);
+
     clusters.push({
       name,
       size: members.length,
-      anchor: key,
-      members: sorted.map(m => ({
-        name: m.name,
-        surname: m.surname,
-        fullName: m.fullName,
-        side: m.side,
-        young: m.young,
-      })),
+      assignedTableSize: roundUpVenueTableSize(members.length),
+      anchor: nodeKey(anchorNode),
+      members: sorted,
     });
   }
 
   clusters.sort((a, b) => a.name.localeCompare(b.name));
 
+  const tableSummary = buildVenueTableSummary(clusters);
+
   return {
     exportedAt: new Date().toISOString(),
     totalClusters: clusters.length,
     totalGuests: clusters.reduce((acc, c) => acc + c.size, 0),
+    tableSummary,
     clusters,
   };
 }
@@ -1378,15 +1534,13 @@ window.addEventListener('resize', () => {
 (async () => {
   await init();
   const result = autoLoad();
+  const status = document.getElementById('reimport-status');
   if (result.hadSaved && !result.loaded) {
-    const status = document.getElementById('reimport-status');
     if (status) {
       status.textContent = 'Could not load saved state. Auto-save disabled — see console.';
       status.className = 'error';
     }
   }
-  // The Table column is no longer used to seed edges. The graph starts empty
-  // on first load (or after Reset All); the user builds all connections by hand.
   restartSimulation();
   render();
   applyFilters();
